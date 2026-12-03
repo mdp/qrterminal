@@ -428,3 +428,23 @@ func TestIsSixelSupported_MakeRawNil(t *testing.T) {
 		t.Fatal("expected Sixel to be unsupported")
 	}
 }
+
+func TestGenerateWithConfigTooLong(t *testing.T) {
+	text := strings.Repeat("a", 8000) // exceeds QR Code capacity
+	for _, cfg := range []Config{
+		{Level: L},
+		{Level: L, HalfBlocks: true},
+		{Level: L, WithSixel: true},
+	} {
+		var buf bytes.Buffer
+		cfg.Writer = &buf
+		// must not panic
+		GenerateWithConfig(text, cfg)
+		if buf.Len() != 0 {
+			t.Errorf("expected no output, got %d bytes", buf.Len())
+		}
+		if err := GenerateWithConfigErr(text, cfg); err == nil {
+			t.Error("expected an error for oversized input")
+		}
+	}
+}
