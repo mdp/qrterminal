@@ -225,13 +225,25 @@ func stringRepeat(s string, count int) string {
 	return strings.Repeat(s, count)
 }
 
-// GenerateWithConfig expects a string to encode and a config
+// GenerateWithConfig expects a string to encode and a config.
+// If text cannot be encoded (for example, it is too long for a QR Code at the
+// requested level), nothing is written. Use GenerateWithConfigErr to get the
+// error.
 func GenerateWithConfig(text string, config Config) {
+	_ = GenerateWithConfigErr(text, config)
+}
+
+// GenerateWithConfigErr is like GenerateWithConfig but returns the error from
+// encoding the text, in which case nothing is written to the Writer.
+func GenerateWithConfigErr(text string, config Config) error {
 	if config.QuietZone < 1 {
 		config.QuietZone = 1 // at least 1-pixel-wide white quiet zone
 	}
 	w := config.Writer
-	code, _ := qr.Encode(text, config.Level)
+	code, err := qr.Encode(text, config.Level)
+	if err != nil {
+		return err
+	}
 
 	// Set default values for characters if not provided
 	if config.BlackChar == "" {
@@ -254,6 +266,7 @@ func GenerateWithConfig(text string, config Config) {
 	} else {
 		config.writeFullBlocks(w, code)
 	}
+	return nil
 }
 
 // Generate a QR Code and write it out to io.Writer

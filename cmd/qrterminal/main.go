@@ -79,5 +79,8 @@ func main() {
 	}
 
 	fmt.Fprint(os.Stdout, "\n")
-	qrterminal.GenerateWithConfig(content, cfg)
+	if err := qrterminal.GenerateWithConfigErr(content, cfg); err != nil {
+		fmt.Fprintf(os.Stderr, "Unable to generate QR code: %v\n", err)
+		os.Exit(1)
+	}
 }
